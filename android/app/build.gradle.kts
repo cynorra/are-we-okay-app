@@ -14,8 +14,8 @@ android {
         applicationId = "com.cynorra.areweokay"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     signingConfigs {
@@ -121,6 +121,7 @@ dependencies {
 
   // AdMob
   implementation(libs.play.services.ads)
+  implementation("com.google.android.ump:user-messaging-platform:3.2.0")
   // Override the old WorkManager version AdMob pulls in transitively (2.7.0),
   // which is missing R8 keep rules that get stripped by shrinking below.
   implementation(libs.androidx.work.runtime)

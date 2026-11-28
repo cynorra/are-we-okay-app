@@ -5,8 +5,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
+import com.cynorra.areweokay.ui.lock.AppLock
+import com.cynorra.areweokay.ui.lock.AppLockGate
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import com.cynorra.areweokay.components.AdConsent
 import com.cynorra.areweokay.data.LocalStore
 import com.cynorra.areweokay.data.PsychDeepLink
 import com.cynorra.areweokay.notify.ReminderScheduler
@@ -19,7 +23,6 @@ import androidx.compose.ui.Modifier
 import com.cynorra.areweokay.data.DefaultDataRepository
 import com.cynorra.areweokay.data.LocalDataRepository
 import com.cynorra.areweokay.theme.AreWeOkayTheme
-import com.google.android.gms.ads.MobileAds
 
 class MainActivity : ComponentActivity() {
     private lateinit var dataRepository: DefaultDataRepository
@@ -28,9 +31,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         
         dataRepository = DefaultDataRepository(applicationContext)
-        MobileAds.initialize(this) {
-            com.cynorra.areweokay.components.AdGate.sdkReady = true
-        }
+        AdConsent.gatherThenStartAds(this)
         handleInvite(intent)
         setUpDailyReminder()
 
@@ -41,12 +42,28 @@ class MainActivity : ComponentActivity() {
                     color = androidx.compose.material3.MaterialTheme.colorScheme.background
                 ) {
                     CompositionLocalProvider(LocalDataRepository provides dataRepository) {
-                        MainNavigation()
-                        com.cynorra.areweokay.components.ReviewPromptDialog(activity = this@MainActivity)
+                        AppLockGate(onSecureChanged = ::setSecureWindow) {
+                            MainNavigation()
+                        }
+                        if (!AppLock.isLocked(dataRepository.local)) {
+                            com.cynorra.areweokay.components.ReviewPromptDialog(activity = this@MainActivity)
+                        }
                     }
                 }
             }
         }
+    }
+
+    // Re-lock whenever the app leaves the foreground (not on rotation).
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) AppLock.lock()
+    }
+
+    // With a lock set, keep diary content out of the recent-apps preview and screenshots.
+    private fun setSecureWindow(secure: Boolean) {
+        if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     private val notificationPermission =

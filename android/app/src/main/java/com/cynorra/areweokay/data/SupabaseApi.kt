@@ -1,5 +1,12 @@
 package com.cynorra.areweokay.data
 
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -204,6 +211,24 @@ object SupabaseApi {
             if (!response.isSuccessful) throw IOException("RPC $fn failed (${response.code})")
             response.body?.string() ?: ""
         }
+    }
+
+    /** Removes every object under [folder]/ in [bucket]. Throws if the files could not be removed. */
+    suspend fun deleteFolder(bucket: String, folder: String): Unit = withContext(Dispatchers.IO) {
+        fun call(request: Request.Builder): String = client.newCall(
+            request.addHeader("apikey", ANON_KEY).addHeader("Authorization", "Bearer ${authBearer()}").build()
+        ).execute().use { response ->
+            if (!response.isSuccessful) throw IOException("Storage cleanup failed (${response.code})")
+            response.body?.string() ?: ""
+        }
+        val listBody = buildJsonObject { put("prefix", folder); put("limit", 1000) }.toString()
+        val listed = call(
+            Request.Builder().url("$SUPABASE_URL/storage/v1/object/list/$bucket").post(listBody.toRequestBody(mediaType))
+        )
+        val names = json.parseToJsonElement(listed).jsonArray.map { it.jsonObject.getValue("name").jsonPrimitive.content }
+        if (names.isEmpty()) return@withContext
+        val deleteBody = buildJsonObject { putJsonArray("prefixes") { names.forEach { add("$folder/$it") } } }.toString()
+        call(Request.Builder().url("$SUPABASE_URL/storage/v1/object/$bucket").delete(deleteBody.toRequestBody(mediaType)))
     }
 
     /** Uploads bytes to a PRIVATE storage bucket (policies restrict the folder to the user's own id). */

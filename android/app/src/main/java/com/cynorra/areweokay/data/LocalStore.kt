@@ -68,6 +68,53 @@ class LocalStore(context: Context) {
         get() = prefs.getString("pending_ref", null)
         set(v) { prefs.edit().putString("pending_ref", v).apply() }
 
+    // ---- app lock (diary with lock) ----
+    val hasPin: Boolean get() = prefs.contains("pin_hash")
+    var biometricUnlock: Boolean
+        get() = prefs.getBoolean("pin_bio", true)
+        set(v) { prefs.edit().putBoolean("pin_bio", v).apply() }
+    /** Wall-clock time until which PIN entry is blocked after repeated wrong attempts. */
+    val pinBlockedUntil: Long get() = prefs.getLong("pin_blocked_until", 0L)
+
+    fun setPin(pin: String) {
+        val salt = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+        prefs.edit()
+            .putString("pin_salt", Base64.encodeToString(salt, Base64.NO_WRAP))
+            .putString("pin_hash", hashPin(pin, salt))
+            .remove("pin_fails").remove("pin_blocked_until")
+            .apply()
+    }
+
+    fun checkPin(pin: String): Boolean {
+        if (System.currentTimeMillis() < pinBlockedUntil) return false
+        val salt = prefs.getString("pin_salt", null)?.let { Base64.decode(it, Base64.NO_WRAP) } ?: return false
+        if (hashPin(pin, salt) == prefs.getString("pin_hash", null)) {
+            prefs.edit().remove("pin_fails").remove("pin_blocked_until").apply()
+            return true
+        }
+        val fails = prefs.getInt("pin_fails", 0) + 1
+        val edit = prefs.edit().putInt("pin_fails", fails)
+        if (fails % 5 == 0) edit.putLong("pin_blocked_until", System.currentTimeMillis() + 30_000L)
+        edit.apply()
+        return false
+    }
+
+    fun removePin() {
+        prefs.edit().remove("pin_hash").remove("pin_salt").remove("pin_fails").remove("pin_blocked_until").apply()
+    }
+
+    /** "Forgot PIN": the lock can only be removed together with what it protects. */
+    fun resetLockAndJournal() {
+        persist(emptyList())
+        removePin()
+    }
+
+    private fun hashPin(pin: String, salt: ByteArray): String {
+        val spec = javax.crypto.spec.PBEKeySpec(pin.toCharArray(), salt, 20_000, 256)
+        val bytes = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(spec).encoded
+        return Base64.encodeToString(bytes, Base64.NO_WRAP)
+    }
+
     // ---- journal ----
     private val _journal = MutableStateFlow(loadJournal())
     val journal: StateFlow<List<JournalEntry>> = _journal.asStateFlow()
@@ -77,6 +124,9 @@ class LocalStore(context: Context) {
         persist(listOf(e) + _journal.value)
         return e
     }
+
+    fun updateJournal(id: String, template: String, body: String) =
+        persist(_journal.value.map { if (it.id == id) it.copy(template = template, body = body) else it })
 
     fun deleteJournal(id: String) = persist(_journal.value.filterNot { it.id == id })
 

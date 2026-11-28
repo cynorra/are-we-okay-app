@@ -6,7 +6,7 @@
     <string name="disclaimer_short">Are We Okay bir öz-yansıtma ve akran desteği aracıdır. Tıbbi tavsiye, teşhis veya tedavi değildir ve bir uzmanın yerini tutmaz.</string>
 
     <string name="consent_title">Başlamadan önce</string>
-    <string name="consent_body">Ruh hali check-in\'lerin, duygu etiketlerin ve notların sağlıkla ilgili kişisel verilerdir. Bunları saklayabilmemiz için açık rızana ihtiyacımız var. Herkese açık paylaştıkların anonim gösterilir. Günlüğün yalnızca cihazında, şifreli olarak kalır.</string>
+    <string name="consent_body">Ruh hali check-in\'lerin, duygu etiketlerin ve notların sağlıkla ilgili kişisel verilerdir. Bunları saklayabilmemiz için açık rızana ihtiyacımız var. Herkese açık paylaştıkların anonim gösterilir. Günlüğün cihazında şifreli saklanır. Yalnızca bir psikologla paylaşmayı seçtiğin yazılar yüklenir.</string>
     <string name="consent_rights">Rızanı istediğin an Ayarlar\'dan geri çekebilir, hesabını ve tüm verilerini silebilirsin. Verilerin yalnızca uygulamayı çalıştırmak için işlenir, satılmaz.</string>
     <string name="consent_privacy_link">Gizlilik Politikasını oku</string>
     <string name="consent_check_health">Ruh hali ve iyi oluş verilerimin anlatıldığı şekilde işlenmesine açıkça rıza veriyorum.</string>
@@ -68,7 +68,7 @@
     <string name="breath_cycles">Döngü: %1$d</string>
 
     <string name="journal_title">Günlük</string>
-    <string name="journal_private">Özel: yalnızca bu cihazda şifreli saklanır, hiçbir zaman yüklenmez.</string>
+    <string name="journal_private">Özel: bu cihazda şifreli saklanır. Yalnızca psikologla paylaşmayı seçtiğin yazılar yüklenir.</string>
     <string name="journal_new">Yeni yazı</string>
     <string name="journal_save">Kaydet</string>
     <string name="journal_empty">Henüz yazı yok. Birkaç satır yazmak zihnini toparlamana yardımcı olabilir.</string>
@@ -388,4 +388,36 @@
     <string name="feed_filter_bad">Zorlananlar</string>
     <string name="feed_filter_unsure">Emin olmayanlar</string>
     <string name="feed_filter_psy">Psikologlar</string>
+
+    <!-- Lock, calendar, diary tools -->
+    <string name="journal_search">Günlüğünde ara</string>
+    <string name="journal_no_match">Aramana uyan yazı yok.</string>
+    <string name="journal_edit">Düzenle</string>
+    <string name="journal_delete_title">Bu yazı silinsin mi?</string>
+    <string name="lock_enable_cta">Günlüğünü PIN ile kilitle</string>
+    <string name="lock_title">Uygulama kilidi</string>
+    <string name="lock_desc">Uygulamayı ve günlüğünü açmak için PIN.</string>
+    <string name="lock_biometric">Parmak izi veya yüz ile aç</string>
+    <string name="lock_enter">PIN kodunu gir</string>
+    <string name="lock_new">Yeni PIN (4-8 rakam)</string>
+    <string name="lock_repeat">PIN tekrar</string>
+    <string name="lock_mismatch">PIN kodları aynı değil.</string>
+    <string name="lock_short">En az 4 rakam kullan.</string>
+    <string name="lock_wrong">Yanlış PIN.</string>
+    <string name="lock_wait">Çok fazla deneme. 30 saniye bekle.</string>
+    <string name="lock_unlock">Kilidi aç</string>
+    <string name="lock_use_biometric">Parmak izi veya yüz kullan</string>
+    <string name="lock_forgot">PIN kodumu unuttum</string>
+    <string name="lock_forgot_body">Gizliliğin için unutulan PIN kaldırılırken bu telefondaki tüm günlük yazıları da kalıcı olarak silinir.</string>
+    <string name="lock_forgot_confirm">Günlüğü sil ve aç</string>
+    <string name="lock_turn_off">Kilidi kapatmak için PIN kodunu gir</string>
+    <string name="calendar_title">Ruh hali takvimi</string>
+    <string name="calendar_none">Bu gün için kayıt yok.</string>
+    <string name="calendar_entries">Günlük yazısı: %1$d</string>
+    <string name="calendar_prev">Önceki ay</string>
+    <string name="calendar_next">Sonraki ay</string>
+    <string name="insights_days">%1$d gün</string>
+    <string name="insights_times">%1$d kez</string>
+    <string name="insights_count">%1$d kayıt (%%%2$d)</string>
+    <string name="ad_privacy_options">Reklam gizlilik tercihleri</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.cynorra.areweokay.ui.wellbeing
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -42,8 +43,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cynorra.areweokay.R
+import com.cynorra.areweokay.components.AdConsent
 import com.cynorra.areweokay.data.LocalDataRepository
 import com.cynorra.areweokay.notify.ReminderScheduler
+import com.cynorra.areweokay.ui.lock.LockSettingsRow
 import com.cynorra.areweokay.theme.OkBlack
 import com.cynorra.areweokay.theme.OkBorder
 import com.cynorra.areweokay.theme.OkMuted
@@ -140,6 +143,8 @@ fun PrivacyAndRemindersCard(onAccountDeleted: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(16.dp))
+            LockSettingsRow()
+            Spacer(Modifier.height(16.dp))
             Button(
                 onClick = { ShareCard.invite(ctx, repo.getCurrentUserSync()?.id) },
                 modifier = Modifier.fillMaxWidth().height(48.dp),
@@ -149,6 +154,12 @@ fun PrivacyAndRemindersCard(onAccountDeleted: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ctx.getString(R.string.privacy_policy_url)))) }) {
                 Text(stringResource(R.string.consent_privacy_link), color = OkOrange, fontWeight = FontWeight.Bold)
+            }
+            val activity = ctx as? Activity
+            if (activity != null && AdConsent.privacyOptionsRequired(activity)) {
+                TextButton(onClick = { AdConsent.showPrivacyOptions(activity) }) {
+                    Text(stringResource(R.string.ad_privacy_options), color = OkOrange, fontWeight = FontWeight.Bold)
+                }
             }
             Text(stringResource(R.string.disclaimer_short), fontSize = 12.sp, color = OkMuted)
             Spacer(Modifier.height(16.dp))

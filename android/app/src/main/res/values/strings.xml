@@ -5,7 +5,7 @@
 
     <!-- TODO(owner): set the real domains. invite_host must serve /.well-known/assetlinks.json for App Link verification. -->
     <string name="invite_host" translatable="false">iyimiyiz.com</string>
-    <string name="privacy_policy_url" translatable="false">https://iyimiyiz.com/privacy</string>
+    <string name="privacy_policy_url" translatable="false">https://sites.google.com/view/are-we-okay-privacy-policy/ana-sayfa</string>
 
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
@@ -15,7 +15,7 @@
 
     <!-- Consent -->
     <string name="consent_title">Before we begin</string>
-    <string name="consent_body">Your mood check-ins, emotion labels and notes are health-related personal data. To store them we need your explicit consent. Data you share publicly is shown anonymously. Your journal stays only on your device, encrypted.</string>
+    <string name="consent_body">Your mood check-ins, emotion labels and notes are health-related personal data. To store them we need your explicit consent. Data you share publicly is shown anonymously. Your journal is stored encrypted on your device. Only the entries you choose to share with a psychologist are uploaded.</string>
     <string name="consent_rights">You can withdraw consent and delete your account and all data at any time from Settings. Your data is processed to run the app only; it is not sold.</string>
     <string name="consent_privacy_link">Read the Privacy Policy</string>
     <string name="consent_check_health">I explicitly consent to the processing of my mood and wellbeing data as described.</string>
@@ -82,7 +82,7 @@
 
     <!-- Journal -->
     <string name="journal_title">Journal</string>
-    <string name="journal_private">Private: stored encrypted on this device only. It is never uploaded.</string>
+    <string name="journal_private">Private: stored encrypted on this device. Only entries you choose to share with a psychologist are uploaded.</string>
     <string name="journal_new">New entry</string>
     <string name="journal_save">Save</string>
     <string name="journal_empty">No entries yet. Writing a few lines can help clear your mind.</string>
@@ -408,4 +408,36 @@
     <string name="feed_filter_bad">Struggling</string>
     <string name="feed_filter_unsure">Not sure</string>
     <string name="feed_filter_psy">Psychologists</string>
+
+    <!-- Lock, calendar, diary tools -->
+    <string name="journal_search">Search your diary</string>
+    <string name="journal_no_match">No entry matches your search.</string>
+    <string name="journal_edit">Edit</string>
+    <string name="journal_delete_title">Delete this entry?</string>
+    <string name="lock_enable_cta">Lock your diary with a PIN</string>
+    <string name="lock_title">App lock</string>
+    <string name="lock_desc">PIN to open the app and your diary.</string>
+    <string name="lock_biometric">Unlock with fingerprint or face</string>
+    <string name="lock_enter">Enter your PIN</string>
+    <string name="lock_new">New PIN (4 to 8 digits)</string>
+    <string name="lock_repeat">Repeat PIN</string>
+    <string name="lock_mismatch">The PINs do not match.</string>
+    <string name="lock_short">Use at least 4 digits.</string>
+    <string name="lock_wrong">Wrong PIN.</string>
+    <string name="lock_wait">Too many attempts. Wait 30 seconds.</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_use_biometric">Use fingerprint or face</string>
+    <string name="lock_forgot">Forgot PIN?</string>
+    <string name="lock_forgot_body">For your privacy, removing a forgotten PIN also permanently deletes every diary entry on this phone.</string>
+    <string name="lock_forgot_confirm">Delete diary and unlock</string>
+    <string name="lock_turn_off">Enter your PIN to turn the lock off</string>
+    <string name="calendar_title">Mood calendar</string>
+    <string name="calendar_none">No check-in on this day.</string>
+    <string name="calendar_entries">Diary entries: %1$d</string>
+    <string name="calendar_prev">Previous month</string>
+    <string name="calendar_next">Next month</string>
+    <string name="insights_days">%1$d days</string>
+    <string name="insights_times">%1$d times</string>
+    <string name="insights_count">%1$d check-ins (%2$d%%)</string>
+    <string name="ad_privacy_options">Ad privacy choices</string>
 </resources>

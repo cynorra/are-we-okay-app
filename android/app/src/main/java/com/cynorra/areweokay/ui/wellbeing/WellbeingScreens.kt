@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.telephony.TelephonyManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -68,6 +69,8 @@ import androidx.compose.ui.unit.sp
 import com.cynorra.areweokay.R
 import com.cynorra.areweokay.components.NoAds
 import com.cynorra.areweokay.data.LocalDataRepository
+import com.cynorra.areweokay.ui.lock.AppLock
+import com.cynorra.areweokay.ui.lock.SetPinDialog
 import com.cynorra.areweokay.theme.OkBeige
 import com.cynorra.areweokay.theme.OkBlack
 import com.cynorra.areweokay.theme.OkBorder
@@ -338,11 +341,21 @@ fun JournalScreen(onClose: () -> Unit) {
     val repo = LocalDataRepository.current
     val entries by repo.local.journal.collectAsState()
     var composing by remember { mutableStateOf(false) }
+    var editingId by remember { mutableStateOf<String?>(null) }
+    var deletingId by remember { mutableStateOf<String?>(null) }
     var template by remember { mutableStateOf(templates[0]) }
     var body by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
+    var settingPin by remember { mutableStateOf(false) }
+    val lockEnabled = AppLock.isEnabled(repo.local)
     val df = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
 
-    SensitiveScaffold(stringResource(R.string.journal_title), { if (composing) composing = false else onClose() }) {
+    fun closeEditor() { composing = false; editingId = null; body = ""; template = templates[0] }
+
+    // System back leaves the editor first, not the whole journal.
+    BackHandler(enabled = composing) { closeEditor() }
+
+    SensitiveScaffold(stringResource(R.string.journal_title), { if (composing) closeEditor() else onClose() }) {
         Text("🔒 " + stringResource(R.string.journal_private), fontSize = 13.sp, color = OkMuted)
         Spacer(Modifier.height(12.dp))
         if (composing) {
@@ -374,9 +387,10 @@ fun JournalScreen(onClose: () -> Unit) {
             Button(
                 onClick = {
                     if (body.isNotBlank()) {
-                        repo.local.addJournal(template.key, body.trim(), repo.lastCheckin()?.level)
-                        body = ""
-                        composing = false
+                        val id = editingId
+                        if (id == null) repo.local.addJournal(template.key, body.trim(), repo.lastCheckin()?.level)
+                        else repo.local.updateJournal(id, template.key, body.trim())
+                        closeEditor()
                     }
                 },
                 enabled = body.isNotBlank(),
@@ -391,11 +405,32 @@ fun JournalScreen(onClose: () -> Unit) {
                 colors = ButtonDefaults.buttonColors(containerColor = OkOrange),
                 shape = RoundedCornerShape(16.dp)
             ) { Text("✍️ " + stringResource(R.string.journal_new), fontWeight = FontWeight.Bold) }
-            Spacer(Modifier.height(16.dp))
-            if (entries.isEmpty()) {
-                Text(stringResource(R.string.journal_empty), color = OkMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            if (!lockEnabled) {
+                TextButton(onClick = { settingPin = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("🔐 " + stringResource(R.string.lock_enable_cta), color = OkOrangeShade, fontWeight = FontWeight.Bold)
+                }
             }
-            entries.forEach { e ->
+            Spacer(Modifier.height(12.dp))
+            if (entries.isNotEmpty()) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.journal_search), color = OkMuted) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = OkOrange, unfocusedBorderColor = OkBorder)
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+            val shown = if (query.isBlank()) entries else entries.filter { it.body.contains(query.trim(), ignoreCase = true) }
+            if (shown.isEmpty()) {
+                Text(
+                    stringResource(if (entries.isEmpty()) R.string.journal_empty else R.string.journal_no_match),
+                    color = OkMuted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+                )
+            }
+            shown.forEach { e ->
                 Card(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
                     colors = CardDefaults.cardColors(containerColor = OkSurface),
@@ -405,11 +440,17 @@ fun JournalScreen(onClose: () -> Unit) {
                     Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                (e.mood_level?.let { com.cynorra.areweokay.data.MoodScale.emojis[(it - 1).coerceIn(0, 4)] + " " } ?: "") +
+                                (e.mood_level?.let { MoodScale.emojis[(it - 1).coerceIn(0, 4)] + " " } ?: "") +
                                     df.format(Date(e.created_at)),
                                 fontSize = 12.sp, color = OkMuted, modifier = Modifier.weight(1f)
                             )
-                            TextButton(onClick = { repo.local.deleteJournal(e.id) }) {
+                            TextButton(onClick = {
+                                editingId = e.id
+                                body = e.body
+                                template = templates.firstOrNull { it.key == e.template } ?: templates[0]
+                                composing = true
+                            }) { Text(stringResource(R.string.journal_edit), color = OkOrangeShade, fontSize = 12.sp) }
+                            TextButton(onClick = { deletingId = e.id }) {
                                 Text(stringResource(R.string.delete), color = Color(0xFFC62828), fontSize = 12.sp)
                             }
                         }
@@ -418,6 +459,22 @@ fun JournalScreen(onClose: () -> Unit) {
                 }
             }
         }
+    }
+
+    deletingId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { deletingId = null },
+            title = { Text(stringResource(R.string.journal_delete_title)) },
+            confirmButton = {
+                TextButton(onClick = { repo.local.deleteJournal(id); deletingId = null }) {
+                    Text(stringResource(R.string.delete), color = Color(0xFFC62828))
+                }
+            },
+            dismissButton = { TextButton(onClick = { deletingId = null }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+    if (settingPin) {
+        SetPinDialog(onDismiss = { settingPin = false }, onSet = { settingPin = false })
     }
 }
 

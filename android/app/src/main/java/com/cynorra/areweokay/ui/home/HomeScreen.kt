@@ -82,6 +82,7 @@ import com.cynorra.areweokay.ui.wellbeing.PrivacyAndRemindersCard
 import com.cynorra.areweokay.ui.wellbeing.ReportDialog
 import com.cynorra.areweokay.ui.wellbeing.ShareCard
 import com.cynorra.areweokay.ui.wellbeing.WellbeingHub
+import com.cynorra.areweokay.ui.insights.MoodCalendar
 import com.cynorra.areweokay.data.Checkin
 import com.cynorra.areweokay.data.Comment
 import com.cynorra.areweokay.data.LocalDataRepository
@@ -1149,6 +1150,9 @@ fun InsightsTab() {
         )
         Spacer(modifier = Modifier.height(16.dp))
 
+        MoodCalendar()
+        Spacer(modifier = Modifier.height(20.dp))
+
         // Streak & Support Cards Grid
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1167,7 +1171,7 @@ fun InsightsTab() {
                     Text(text = "🔥", fontSize = 36.sp)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "${stats.streak} Days",
+                        text = stringResource(R.string.insights_days, stats.streak),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = OkBlack
@@ -1192,7 +1196,7 @@ fun InsightsTab() {
                     Text(text = "🫂", fontSize = 36.sp)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "${stats.supportGiven} Times",
+                        text = stringResource(R.string.insights_times, stats.supportGiven),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = OkBlack
@@ -1280,7 +1284,7 @@ fun InsightsTab() {
                 
                 // Good Row
                 MoodDistributionRow(
-                    label = "😎 Good",
+                    label = "😎 " + stringResource(R.string.mood_4),
                     count = stats.moodCounts.good,
                     percentage = stats.moodCounts.good.toFloat() / total.toFloat(),
                     color = OkOrange
@@ -1289,7 +1293,7 @@ fun InsightsTab() {
 
                 // Bad Row
                 MoodDistributionRow(
-                    label = "😔 Not Okay",
+                    label = "😔 " + stringResource(R.string.mood_2),
                     count = stats.moodCounts.bad,
                     percentage = stats.moodCounts.bad.toFloat() / total.toFloat(),
                     color = OkTeal
@@ -1298,7 +1302,7 @@ fun InsightsTab() {
 
                 // Unsure Row
                 MoodDistributionRow(
-                    label = "🤔 Unsure",
+                    label = "🤔 " + stringResource(R.string.mood_not_sure),
                     count = stats.moodCounts.unsure,
                     percentage = stats.moodCounts.unsure.toFloat() / total.toFloat(),
                     color = OkMuted
@@ -1322,7 +1326,7 @@ fun MoodDistributionRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(text = label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = OkBlack)
-            Text(text = "$count check-ins (${(percentage * 100).toInt()}%)", fontSize = 12.sp, color = OkMuted)
+            Text(text = stringResource(R.string.insights_count, count, (percentage * 100).toInt()), fontSize = 12.sp, color = OkMuted)
         }
         Spacer(modifier = Modifier.height(4.dp))
         LinearProgressIndicator(

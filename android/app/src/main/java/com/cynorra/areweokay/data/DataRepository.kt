@@ -63,6 +63,8 @@ interface DataRepository {
     
     suspend fun getUserStats(): UserStats
     fun getWeeklyMoods(): List<WeeklyMood>
+    /** Latest mood level (1..5) per local calendar day, keyed "yyyy-MM-dd". */
+    fun moodByDay(): Map<String, Int>
 }
 
 class DefaultDataRepository(context: Context) : DataRepository {
@@ -453,6 +455,8 @@ class DefaultDataRepository(context: Context) : DataRepository {
     override suspend fun deleteAccount(): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             // SECURITY DEFINER function from supabase/p0_migration.sql: removes the user's rows and the auth user.
+            // Storage files are not covered by the database function, so remove them first while signed in.
+            _currentUser.value?.let { SupabaseApi.deleteFolder("verification-docs", it.id) }
             SupabaseApi.post("/rpc/delete_my_account", "{}")
             local.wipeAll()
             prefs.edit().clear().apply()
@@ -712,6 +716,18 @@ class DefaultDataRepository(context: Context) : DataRepository {
         return streak
     }
 
+    override fun moodByDay(): Map<String, Int> {
+        val local = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        val result = LinkedHashMap<String, Int>()
+        // Newest first, so the first value seen for a day is the latest one.
+        _userCheckins.value.forEach { c ->
+            val d = parseIsoString(c.created_at) ?: return@forEach
+            val key = local.format(d)
+            if (key !in result) result[key] = c.level
+        }
+        return result
+    }
+
     override fun getWeeklyMoods(): List<WeeklyMood> {
         val current = _currentUser.value ?: return emptyList()
         val checkins = _userCheckins.value
@@ -719,7 +735,7 @@ class DefaultDataRepository(context: Context) : DataRepository {
         val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
         sdf.timeZone = java.util.TimeZone.getTimeZone("UTC")
 
-        val dayNames = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+        val dayNames = java.text.DateFormatSymbols.getInstance().shortWeekdays.drop(1) // index 0 = Sunday
         val result = mutableListOf<WeeklyMood>()
 
         for (i in 6 downTo 0) {
